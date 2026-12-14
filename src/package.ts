@@ -28,7 +28,7 @@ export const findFilesPath = async (
 			includeEmpty: false,
 			follow: true
 		})
-	).filter(x => !x.startsWith('.git'));
+	).filter(file => file !== '.git' && !file.startsWith('.git/'));
 
 export const pathIsMetaCallJson = (path: string): boolean =>
 	!!/^metacall(-.+)?\.json$/.exec(basename(path));

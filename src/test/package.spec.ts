@@ -1,4 +1,6 @@
 import { deepStrictEqual } from 'assert';
+import { mkdir, mkdtemp, rm, writeFile } from 'fs/promises';
+import { tmpdir } from 'os';
 import { join } from 'path';
 import { MetaCallJSON } from '../deployment';
 import { detectRunnersFromFiles, Runners } from '../language';
@@ -34,6 +36,23 @@ describe('Unit Package', function () {
 		];
 		const files = await findFilesPath(basePath);
 		deepStrictEqual(files, expectedFiles);
+	});
+
+	it('findFilesPath keeps project files under .github', async () => {
+		const project = await mkdtemp(join(tmpdir(), 'metacall-package-'));
+
+		try {
+			await mkdir(join(project, '.git'));
+			await writeFile(join(project, '.git', 'HEAD'), '');
+			await mkdir(join(project, '.github'));
+			await writeFile(join(project, '.github', 'handler.py'), '');
+
+			deepStrictEqual(await findFilesPath(project), [
+				'.github/handler.py'
+			]);
+		} finally {
+			await rm(project, { recursive: true, force: true });
+		}
 	});
 
 	it('findMetaCallJsons all', async () => {
