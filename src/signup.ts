@@ -23,12 +23,15 @@ export default async (
 		request['g-recaptcha-response'] = 'empty'; // TODO: Review the captcha
 	}
 
-	const res = await fetch(baseURL + '/signup', {
+	const url = new URL(baseURL);
+	url.pathname = `${url.pathname.replace(/\/+$/, '')}/signup`;
+
+	const res = await fetch(url.toString(), {
 		method: 'POST',
 		headers: {
 			Accept: 'application/json, text/plain, */*',
-			Host: new URL(baseURL).host,
-			Origin: baseURL,
+			Host: url.host,
+			Origin: url.origin,
 			'Content-Type': 'application/json'
 		},
 		body: JSON.stringify(request)

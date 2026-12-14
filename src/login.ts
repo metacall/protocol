@@ -21,13 +21,14 @@ export default async (
 	}
 
 	const url = new URL(baseURL);
+	url.pathname = `${url.pathname.replace(/\/+$/, '')}/login`;
 
-	const res = await fetch(baseURL + '/login', {
+	const res = await fetch(url.toString(), {
 		method: 'POST',
 		headers: {
 			Accept: 'application/json, text/plain, */*',
 			Host: url.host,
-			Origin: baseURL,
+			Origin: url.origin,
 			'Content-Type': 'application/json'
 		},
 		body: JSON.stringify(request)
