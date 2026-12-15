@@ -46,10 +46,29 @@ describe('Unit Package', function () {
 			await writeFile(join(project, '.git', 'HEAD'), '');
 			await mkdir(join(project, '.github'));
 			await writeFile(join(project, '.github', 'handler.py'), '');
+			await writeFile(join(project, '.github', 'ignored.py'), '');
+			await writeFile(
+				join(project, '.gitignore'),
+				'/.github/ignored.py\n'
+			);
 
 			deepStrictEqual(await findFilesPath(project), [
-				'.github/handler.py'
+				'.github/handler.py',
+				'.gitignore'
 			]);
+		} finally {
+			await rm(project, { recursive: true, force: true });
+		}
+	});
+
+	it('findFilesPath excludes a root .git file', async () => {
+		const project = await mkdtemp(join(tmpdir(), 'metacall-package-'));
+
+		try {
+			await writeFile(join(project, '.git'), 'gitdir: ../gitdir\n');
+			await writeFile(join(project, 'handler.py'), '');
+
+			deepStrictEqual(await findFilesPath(project), ['handler.py']);
 		} finally {
 			await rm(project, { recursive: true, force: true });
 		}
