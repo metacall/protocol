@@ -561,7 +561,7 @@ export const waitFor = async <T>(
 	let cancellation = undefined;
 
 	const cancel = (message: string) => {
-		retry = MaxRetries;
+		retry = maxRetries;
 		cancellation = `Operation cancelled with message: ${message}`;
 	};
 
